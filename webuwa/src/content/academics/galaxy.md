@@ -1,12 +1,10 @@
 ---
-institution: "Galaxy Secondary School"
+institution: "Intermidiate in Computer Science"
 degree: "Intermidiate in Computer Science"
 start: "2020"
 end: " 2022"
 
-result: "AVG GPA 3.20"
-additional: 
- - ""
+result: "GPA 3.20"
 
 
 ---

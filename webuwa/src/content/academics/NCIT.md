@@ -1,10 +1,9 @@
 ---
-institution: "National College of Information Technology"
+institution: "Bachelor of Software Engineering"
 degree: "Bachelor of Software Engineering"
 start: "2023"
 end: " Expected-2027"
-
-result: "AVG GPA 3.75 in 4 SEM"
+result: "GPA 3.75"
 additional: 
   - "FULL SCHOLARSHIP HOLDER"
 

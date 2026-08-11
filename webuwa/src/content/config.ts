@@ -1,5 +1,4 @@
 import { defineCollection, z } from "astro:content";
-import { url } from "node:inspector";
 
 const papers = defineCollection({
   type: 'content',
@@ -34,8 +33,18 @@ const academics = defineCollection({
   })
 });
 
+const projects = defineCollection({
+  type: 'content',
+  schema: z.object({
+    name: z.string(),
+    description: z.string(),
+    url: z.string()
+  })
+});
+
 export const collections = {
- articles: articles, 
+  articles: articles,
   papers: papers,
-  academics: academics
+  academics: academics,
+  projects: projects
 };
