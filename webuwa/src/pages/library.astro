@@ -1,0 +1,559 @@
+---
+import { getCollection } from "astro:content";
+import "../styles/global.css";
+
+const books = await getCollection("books");
+
+// Status sorting
+const statusRank: Record<string, number> = {
+  reading: 1,
+  completed: 2,
+  wishlist: 3,
+};
+
+books.sort((a, b) => {
+  if (a.data.order !== undefined && b.data.order !== undefined) {
+    return a.data.order - b.data.order;
+  }
+  return (statusRank[a.data.status] || 99) - (statusRank[b.data.status] || 99);
+});
+
+const researcher = {
+  name: "Roshan Bhatta",
+  title: "Software Engineering Student",
+  place: "Silicon Peaks, Kathmandu",
+  photo: "/assests/name.png",
+  social: {
+    email: "roshanbhatta605@gmail.com",
+    linkedin: "https://www.linkedin.com/in/roshanbhatta605/",
+    github: "https://github.com/roshanbhatt420",
+    x: "https://x.com/RoshanBhatta31",
+  },
+  categories: [
+    "Nepali Literature",
+    "Recent ML Research",
+    "Trending ML & AI",
+    "Systems Architecture",
+    "Self Growth",
+    "Philosophy"
+  ],
+};
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Library | Roshan Bhatta — ML &amp; AI Engineer</title>
+    <meta
+      name="description"
+      content="Roshan Bhatta's personal library: books on Machine Learning, systems, philosophy, and personal growth with reading status, personal notes, and copies available to borrow."
+    />
+    <meta name="author" content="Roshan Bhatta" />
+    <link rel="canonical" href="https://www.roshanbhatta605.com.np/library" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Roshan Bhatta — Library" />
+    <meta
+      property="og:description"
+      content="Personal library and reading notes on machine learning, systems architecture, and books available to borrow."
+    />
+    <meta property="og:url" content="https://www.roshanbhatta605.com.np/library" />
+    <meta property="og:image" content="https://www.roshanbhatta605.com.np/assests/name.png" />
+
+    <!-- Favicons -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <!-- Nav -->
+    <nav aria-label="Main navigation">
+      <div class="page">
+        <span class="nav-name">{researcher.name}</span>
+        <ul class="nav-links">
+          <li><a href="/">← home</a></li>
+          <li><a href="#books">books</a></li>
+          <li><a href="#connect">email</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Body layout -->
+    <div class="layout library-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar" aria-label="Profile">
+        <div class="photo-wrap">
+          <img
+            src={researcher.photo}
+            alt="Roshan Bhatta"
+            width="200"
+            height="200"
+          />
+        </div>
+        <h1 class="sb-name">{researcher.name}</h1>
+        <div class="sb-title">personal library</div>
+        <div class="sb-inst">{researcher.place}</div>
+
+        <div class="int-label">reading focus</div>
+        <div class="int-list">
+          {researcher.categories.map((c) => (
+            <span class="int-item">{c}</span>
+          ))}
+        </div>
+      </aside>
+
+      <!-- Main content -->
+      <main class="content" id="main-content">
+        <!-- Intro -->
+        <section class="section" id="intro" aria-labelledby="intro-heading">
+          <h2 class="sec-head" id="intro-heading">library</h2>
+          <div class="intro-lines">
+            <p class="intro-line">
+              A collection of books shaping my thinking on machine learning, systems architecture, and engineering.
+            </p>
+            <p class="intro-line">
+              Physical copies marked available or pending can be borrowed or passed along. Use the email section below to request a copy.
+            </p>
+          </div>
+        </section>
+
+        <!-- Books Section -->
+        <section class="section" id="books" aria-labelledby="books-heading">
+          <div class="shelf-header-row">
+            <h2 class="sec-head" id="books-heading" style="margin-bottom: 0; border-bottom: none; padding-bottom: 0;">
+              bookshelf
+            </h2>
+
+            <!-- Search input -->
+            <div class="search-wrap">
+              <input
+                type="text"
+                id="searchInput"
+                placeholder="search by title, author, topic..."
+                aria-label="Search books"
+              />
+            </div>
+          </div>
+
+          <!-- Minimalist Filter Bar -->
+          <div class="filter-bar" role="tablist">
+            <button class="filter-tab active" data-filter="all">all</button>
+            <button class="filter-tab" data-filter="reading">reading</button>
+            <button class="filter-tab" data-filter="completed">completed</button>
+            <button class="filter-tab" data-filter="wishlist">wishlist</button>
+            <button class="filter-tab" data-filter="borrow">available to borrow</button>
+          </div>
+
+          <!-- Book List -->
+          <div class="paper-list" id="bookList">
+            {books.map((b) => {
+              const data = b.data;
+              const donateStr = data.donate ? data.donate.toLowerCase() : "";
+              const isAvailable = donateStr.includes("available");
+              const isPending = donateStr.includes("after");
+              const canBorrow = isAvailable || isPending;
+
+              return (
+                <div
+                  class="paper-item book-entry"
+                  data-status={data.status}
+                  data-borrow={canBorrow ? "true" : "false"}
+                  data-search={`${data.title} ${data.author} ${data.category || ""} ${data.description}`.toLowerCase()}
+                >
+                  {data.cover && (
+                    <div class="book-cover-container">
+                      <img
+                        src={data.cover}
+                        alt={`Cover of ${data.title}`}
+                        loading="lazy"
+                        onerror="this.parentElement.style.display='none';"
+                      />
+                    </div>
+                  )}
+
+                  <div class="book-content">
+                    <div class="book-tags-row">
+                      <span class={`status-pill status-${data.status}`}>
+                        {data.status}
+                      </span>
+                      {data.donate && (
+                        <span class={`donate-pill ${canBorrow ? "donate-active" : ""}`}>
+                          {data.donate.toLowerCase()}
+                        </span>
+                      )}
+                      {data.category && (
+                        <span class="cat-pill">{data.category.toLowerCase()}</span>
+                      )}
+                    </div>
+
+                    <div class="paper-title">{data.title}</div>
+                    <div class="paper-authors">by {data.author}</div>
+                    <div class="book-desc">{data.description}</div>
+
+                    {data.favoriteQuote && (
+                      <div class="book-quote">"{data.favoriteQuote}"</div>
+                    )}
+                  </div>
+
+                  <div class="paper-side">
+                    {canBorrow && (
+                      <a
+                        href="#connect"
+                        class="doi-link borrow-trigger"
+                        data-title={data.title}
+                        title={`Borrow or inquire about ${data.title}`}
+                      >
+                        borrow →
+                      </a>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <!-- Empty search state -->
+          <div id="noResults" class="no-results" style="display: none;">
+            No books found matching your query.
+          </div>
+        </section>
+
+        <!-- Connect / Email Section -->
+        <section class="section" id="connect" aria-labelledby="connect-heading">
+          <h2 class="sec-head" id="connect-heading">email / borrow book</h2>
+          <p class="connect-note">
+            To borrow or inquire about any physical copy from my library, send me an email directly.
+          </p>
+          <div class="connect-list">
+            <a
+              href={`mailto:${researcher.social.email}?subject=Book%20Inquiry%20%2F%20Borrow`}
+              class="conn-row"
+              id="mainEmailLink"
+            >
+              <span class="conn-key">email</span>
+              <span class="conn-val">{researcher.social.email}</span>
+              <span class="conn-arrow">↗</span>
+            </a>
+            <a href={researcher.social.linkedin} class="conn-row" target="_blank" rel="noopener noreferrer me">
+              <span class="conn-key">LinkedIn</span>
+              <span class="conn-val">@roshanbhatta605</span>
+              <span class="conn-arrow">↗</span>
+            </a>
+            <a href={researcher.social.github} class="conn-row" target="_blank" rel="noopener noreferrer me">
+              <span class="conn-key">github</span>
+              <span class="conn-val">@roshanbhatt420</span>
+              <span class="conn-arrow">↗</span>
+            </a>
+            <a href={researcher.social.x} class="conn-row" target="_blank" rel="noopener noreferrer me">
+              <span class="conn-key">X / Twitter</span>
+              <span class="conn-val">@RoshanBhatta31</span>
+              <span class="conn-arrow">↗</span>
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <div class="page">
+        <span class="ft">// {researcher.name} </span>
+        <span class="ft">Strive for progress, not perfection.</span>
+      </div>
+    </footer>
+
+    <!-- Minimal script for filtering and borrow redirection -->
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const filterTabs = document.querySelectorAll(".filter-tab");
+        const bookEntries = document.querySelectorAll<HTMLElement>(".book-entry");
+        const searchInput = document.getElementById("searchInput") as HTMLInputElement | null;
+        const noResults = document.getElementById("noResults");
+        const borrowTriggers = document.querySelectorAll(".borrow-trigger");
+        const mainEmailLink = document.getElementById("mainEmailLink") as HTMLAnchorElement | null;
+
+        let activeFilter = "all";
+        let searchQuery = "";
+
+        function filterBooks() {
+          let visibleCount = 0;
+
+          bookEntries.forEach((entry) => {
+            const status = entry.getAttribute("data-status") || "";
+            const borrow = entry.getAttribute("data-borrow") === "true";
+            const searchData = entry.getAttribute("data-search") || "";
+
+            let matchesFilter = false;
+            if (activeFilter === "all") matchesFilter = true;
+            else if (activeFilter === "borrow") matchesFilter = borrow;
+            else matchesFilter = status === activeFilter;
+
+            const matchesSearch = !searchQuery || searchData.includes(searchQuery);
+
+            if (matchesFilter && matchesSearch) {
+              entry.style.display = "grid";
+              visibleCount++;
+            } else {
+              entry.style.display = "none";
+            }
+          });
+
+          if (noResults) {
+            noResults.style.display = visibleCount === 0 ? "block" : "none";
+          }
+        }
+
+        // Tab click
+        filterTabs.forEach((tab) => {
+          tab.addEventListener("click", () => {
+            filterTabs.forEach((t) => t.classList.remove("active"));
+            tab.classList.add("active");
+            activeFilter = tab.getAttribute("data-filter") || "all";
+            filterBooks();
+          });
+        });
+
+        // Search input
+        if (searchInput) {
+          searchInput.addEventListener("input", (e) => {
+            searchQuery = (e.target as HTMLInputElement).value.trim().toLowerCase();
+            filterBooks();
+          });
+        }
+
+        // Direct borrow redirect to email section
+        borrowTriggers.forEach((trigger) => {
+          trigger.addEventListener("click", (e) => {
+            const bookTitle = trigger.getAttribute("data-title") || "";
+            if (mainEmailLink) {
+              const subject = encodeURIComponent(`Borrow Book Inquiry: ${bookTitle}`);
+              const body = encodeURIComponent(
+                `Hi Roshan,\n\nI noticed the book "${bookTitle}" in your library. Is it available to borrow?\n\nThanks!`
+              );
+              mainEmailLink.href = `mailto:roshanbhatta605@gmail.com?subject=${subject}&body=${body}`;
+            }
+
+            // Smooth scroll to connect section
+            const connectSec = document.getElementById("connect");
+            if (connectSec) {
+              connectSec.scrollIntoView({ behavior: "smooth" });
+            }
+          });
+        });
+      });
+    </script>
+
+    <!-- Scoped styles adhering strictly to site theme -->
+    <style>
+      .library-layout {
+        grid-template-columns: 240px 1fr;
+      }
+
+      .shelf-header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid var(--tag-bg);
+        padding-bottom: 0.8rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+
+      .search-wrap {
+        flex-shrink: 0;
+      }
+
+      .search-wrap input {
+        font-family: var(--mono);
+        font-size: 0.8rem;
+        padding: 0.4rem 0.8rem;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--bg-subtle);
+        color: var(--text);
+        width: 250px;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+
+      .search-wrap input:focus {
+        border-color: var(--primary);
+        background: #ffffff;
+      }
+
+      .filter-bar {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+      }
+
+      .filter-tab {
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        color: var(--text-3);
+        background: transparent;
+        border: 1px solid transparent;
+        padding: 0.3rem 0.6rem;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .filter-tab:hover {
+        color: var(--text);
+        background: var(--tag-bg);
+      }
+
+      .filter-tab.active {
+        color: var(--text);
+        background: var(--tag-bg);
+        border-color: var(--border);
+        font-weight: 500;
+      }
+
+      /* Book entry */
+      .book-entry {
+        grid-template-columns: auto 1fr auto;
+        gap: 1.2rem;
+      }
+
+      .book-cover-container {
+        width: 60px;
+        height: 85px;
+        border-radius: 4px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        background: var(--bg-subtle);
+        flex-shrink: 0;
+      }
+
+      .book-cover-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .book-content {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+      }
+
+      .book-tags-row {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.2rem;
+      }
+
+      .status-pill {
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        padding: 0.15rem 0.5rem;
+        border-radius: 4px;
+        font-weight: 500;
+      }
+
+      .status-reading {
+        background: rgba(51, 154, 240, 0.1);
+        color: var(--primary);
+      }
+
+      .status-completed {
+        background: rgba(43, 138, 62, 0.1);
+        color: #2b8a3e;
+      }
+
+      .status-wishlist {
+        background: rgba(134, 142, 150, 0.15);
+        color: var(--text-2);
+      }
+
+      .donate-pill {
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        padding: 0.15rem 0.5rem;
+        border-radius: 4px;
+        color: var(--text-3);
+        background: var(--tag-bg);
+      }
+
+      .donate-pill.donate-active {
+        color: #2b8a3e;
+        background: rgba(43, 138, 62, 0.08);
+      }
+
+      .cat-pill {
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        color: var(--text-3);
+      }
+
+      .book-desc {
+        font-size: 0.88rem;
+        color: var(--text-2);
+        line-height: 1.5;
+        margin-top: 0.2rem;
+      }
+
+      .book-quote {
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        color: var(--text-3);
+        margin-top: 0.3rem;
+        padding-left: 0.6rem;
+        border-left: 2px solid var(--border);
+      }
+
+      .connect-note {
+        font-size: 0.95rem;
+        color: var(--text-2);
+        margin-bottom: 1.5rem;
+      }
+
+      .no-results {
+        font-family: var(--mono);
+        font-size: 0.85rem;
+        color: var(--text-3);
+        padding: 2rem 0;
+        text-align: center;
+      }
+
+      @media (max-width: 768px) {
+        .library-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .book-entry {
+          grid-template-columns: 1fr;
+          gap: 0.8rem;
+        }
+
+        .book-cover-container {
+          width: 70px;
+          height: 100px;
+        }
+
+        .search-wrap input {
+          width: 100%;
+        }
+      }
+    </style>
+  </body>
+</html>
